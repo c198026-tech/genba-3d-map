@@ -1150,7 +1150,8 @@ var TITLE=SITE?('現場の3D地図：'+SITE):'現場の3D地図';
 var SITE_ST=(function(){var s='';try{s=new URLSearchParams(location.search).get('ll')||'';}catch(e){}
  s=s.replace(/[\s（）()]/g,'').replace(/[，、]/g,',');var a=s.split(',');if(a.length<2)return null;
  var la=parseFloat(a[0]),lo=parseFloat(a[1]);if(!(la>20&&la<46&&lo>122&&lo<154))return null;
- return {lat:la,lon:lo,dx:0,dy:0,rot:0,kind:'pale',zw:18,t:Date.now()};})();
+ return {lat:la,lon:lo,dx:0,dy:0,rot:0,kind:'photo',zw:18,t:0};})();
+if(!SITE&&SITE_ST)TITLE='現場の3D地図：'+SITE_ST.lat+','+SITE_ST.lon;
 </script>
 <script>
 (function(){
@@ -1258,6 +1259,8 @@ function setView(k){var d=VIEWS[k],dv=new THREE.Vector3(d[0],d[1],d[2]).normaliz
 var vb=document.querySelectorAll('#bar button[data-v]');
 for(i=0;i<vb.length;i++)vb[i].addEventListener('click',function(){setView(this.getAttribute('data-v'));});
 setView('sw');
+var CAMKEY='genba3d-cam:'+TITLE;try{var cs=JSON.parse(localStorage.getItem(CAMKEY)||'null');if(cs&&cs.p&&cs.t){camera.position.fromArray(cs.p);controls.target.fromArray(cs.t);controls.update();}}catch(e){}
+var camT=0;controls.addEventListener('change',function(){clearTimeout(camT);camT=setTimeout(function(){try{localStorage.setItem(CAMKEY,JSON.stringify({p:camera.position.toArray(),t:controls.target.toArray()}));}catch(e){}},500);});
 var lay=document.getElementById('lay');
 for(i=0;i<LN.length;i++){if(!LG[i])continue;(function(li){
  var lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=true;
@@ -1352,11 +1355,11 @@ document.getElementById('bMov').addEventListener('click',function(){if(busy)retu
 var MAP={grp:null,on:false,att:null};
 (function(){
  function mapBase(t){return String(t||'').replace(/（3D）$/,'').replace(/[\s_\-－＿]*\d{6,8}[a-zA-Z]?$/,'');}
- var BASE=mapBase(TITLE),KEY='sc3d-map2:'+BASE,Z0=-30;
+ var BASE=mapBase(TITLE),KEY='genba3d-2:'+BASE,Z0=-30;
  var st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){st=null;}
  if(!st){try{var best=null,bt=-1;for(var li=0;li<localStorage.length;li++){var lk=localStorage.key(li);
-   if(!lk||lk.indexOf('sc3d-map')!==0||lk===KEY)continue;
-   var nm=lk.indexOf('sc3d-map2:')===0?lk.slice(10):lk.slice(9);
+   if(!lk||lk.indexOf('genba3d-2:')!==0||lk===KEY)continue;
+   var nm=lk.slice(10);
    if(mapBase(nm)!==BASE)continue;
    var v=JSON.parse(localStorage.getItem(lk)||'null');if(!v||(v.lat==null&&!v.q))continue;
    var vt=v.t||0;if(vt>bt){bt=vt;best=v;}}
@@ -1364,9 +1367,9 @@ var MAP={grp:null,on:false,att:null};
  if(typeof SITE_ST!=='undefined'&&SITE_ST&&SITE_ST.lat!=null&&(!st||!(st.t>SITE_ST.t))){var b0=st||{};
   st={};for(var k0 in b0)st[k0]=b0[k0];
   st.q=(typeof SITE!=='undefined'&&SITE)?SITE:(b0.q||'');st.lat=SITE_ST.lat;st.lon=SITE_ST.lon;if(!b0.lat||b0.lat!==SITE_ST.lat)st.name='';
-  st.dx=SITE_ST.dx;st.dy=SITE_ST.dy;st.rot=SITE_ST.rot;st.kind=SITE_ST.kind||'pale';st.zw=SITE_ST.zw||18;if(st.show==null)st.show=true;st.t=SITE_ST.t;}
+  st.dx=SITE_ST.dx;st.dy=SITE_ST.dy;st.rot=SITE_ST.rot;st.kind=SITE_ST.kind||'photo';st.zw=SITE_ST.zw||18;if(st.show==null)st.show=true;st.t=SITE_ST.t;}
  else if(st&&!st.q&&typeof SITE!=='undefined'&&SITE)st.q=SITE;
- if(!st)st={q:(typeof SITE!=='undefined'?SITE:''),lat:null,lon:null,name:'',dx:0,dy:0,rot:0,kind:'pale',zw:18,show:true};
+ if(!st)st={q:(typeof SITE!=='undefined'?SITE:''),lat:null,lon:null,name:'',dx:0,dy:0,rot:0,kind:'photo',zw:18,show:true};
  function keep(){try{st.t=Date.now();localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
  var KINDS={std:['標準地図','std','png'],pale:['淡色地図','pale','png'],photo:['写真','seamlessphoto','jpg']};
  var css=document.createElement('style');
@@ -1442,7 +1445,7 @@ var MAP={grp:null,on:false,att:null};
  $('mReset').addEventListener('click',function(){st.dx=0;st.dy=0;st.rot=0;keep();place();});
  $('mSave').addEventListener('click',function(){
   if(st.lat==null){$('mSaveMsg').textContent='先に住所を探して、地図を敷いてください';return;}
-  var c=String(st.q||'').replace(/\s*SC3D,.*$/i,'')+' SC3D,'+st.lat.toFixed(7)+','+st.lon.toFixed(7)+','+Math.round(st.dx)+','+Math.round(st.dy)+','+(+st.rot).toFixed(1)+','+(st.kind||'pale')+','+(st.zw||18);
+  var c=String(st.q||'').replace(/\s*SC3D,.*$/i,'')+' SC3D,'+st.lat.toFixed(7)+','+st.lon.toFixed(7)+','+Math.round(st.dx)+','+Math.round(st.dy)+','+(+st.rot).toFixed(1)+','+(st.kind||'photo')+','+(st.zw||18);
   var el=$('mCode');el.style.display='block';el.style.flex='1';el.value=c;el.focus();el.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}
   $('mSaveMsg').textContent=(ok?'コピーしました。':'上の文字を Ctrl+C でコピーしてください。')+'住所も入っています。図面の補助枠の［住所］の欄の文字を、この文字にまるごと置き換えてください。図面を保存すると、次に作る 3D から残ります';});
  var align=false,drag=null,rc=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,0,1),-Z0),hit=new THREE.Vector3();
@@ -1455,7 +1458,7 @@ var MAP={grp:null,on:false,att:null};
  window.addEventListener('pointerup',function(){if(drag){drag=null;keep();}});
  var BLD={grp:null,list:[],g0:0,token:0,fmt:{},hideT:0};
  if(st.bld===undefined)st.bld=true;if(st.br===undefined)st.br=200;if(st.bh===undefined)st.bh=0;
- if(st.bhide===undefined)st.bhide=false;if(st.blod===undefined)st.blod=1;if(st.btr===undefined)st.btr=false;
+ if(st.bhide===undefined)st.bhide=false;if(st.blod===undefined)st.blod=2;if(st.btr===undefined)st.btr=false;
  var ATT_MAP='地図：国土地理院（地理院タイル）',ATT_BLD='建物：3D都市モデル（Project PLATEAU）国土交通省';
  pn.insertAdjacentHTML('beforeend','<div class="r" style="border-top:1px solid #dde;margin-top:8px;padding-top:6px"><label><input type="checkbox" id="bShow"> 周りの建物を出す（PLATEAU）</label></div>'
   +'<div class="r">範囲：<button data-br="200">半径200m</button><button data-br="400">半径400m</button></div>'
