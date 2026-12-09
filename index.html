@@ -1616,7 +1616,7 @@ say('左ドラッグ：回す　右ドラッグ：動かす　ホイール：拡
 })();
 </script>
 <script>
-window.addEventListener('load',function(){if(SITE)return;var b=document.getElementById('bMap'),p=document.getElementById('mapp'),q=document.getElementById('mq');
+window.addEventListener('load',function(){if(SITE||SITE_ST)return;var b=document.getElementById('bMap'),p=document.getElementById('mapp'),q=document.getElementById('mq');
  if(b&&p&&getComputedStyle(p).display==='none')b.click();if(q){q.focus();q.select&&q.select();}});
 </script>
 </body></html>
