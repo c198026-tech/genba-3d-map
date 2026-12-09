@@ -1147,6 +1147,10 @@ var SITE=(function(){var q='';try{q=new URLSearchParams(location.search).get('q'
 var D=[[3,0,-100000,0,0,100000,0,0],[3,0,0,-100000,0,0,100000,0]];
 var PAL=[[230,0,0,0]],LN=['現場の中心'];
 var TITLE=SITE?('現場の3D地図：'+SITE):'現場の3D地図';
+var SITE_ST=(function(){var s='';try{s=new URLSearchParams(location.search).get('ll')||'';}catch(e){}
+ s=s.replace(/[\s（）()]/g,'').replace(/[，、]/g,',');var a=s.split(',');if(a.length<2)return null;
+ var la=parseFloat(a[0]),lo=parseFloat(a[1]);if(!(la>20&&la<46&&lo>122&&lo<154))return null;
+ return {lat:la,lon:lo,dx:0,dy:0,rot:0,kind:'pale',zw:18,t:Date.now()};})();
 </script>
 <script>
 (function(){
